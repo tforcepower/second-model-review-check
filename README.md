@@ -39,7 +39,9 @@ Only the first one is usable. Exit code 0 means that the verdict may be used, 1 
 | `templates/review-prompt.md` | The prompt for the reviewer, with the answer format and the end marker |
 | `templates/failure-log.tsv` | A log for failed runs |
 | `tools/check_review.py` | Checks one answer against the frozen packet |
-| `examples/` | A small packet and six answers: two that may be used, four that may not |
+| `examples/packet`, `examples/answers` | A small packet and ten answers: two that may be used, eight that may not |
+| `examples/planted` | The same packet with one planted mistake that the tests do not see |
+| `templates/planted-mistake.md` | How to find out whether a reviewer is bluffing |
 | `tests/` | `python3 -m unittest discover tests` |
 
 It works with any two models. No vendor is assumed.
@@ -51,7 +53,7 @@ Copy `skills/second-model-review-check` into the skills directory your assistant
 ## Limits
 
 - A complete answer can still be wrong. The reviewer is a model too.
-- A model can claim that it read a file. The hash shows that it was given the file and could copy its hash, not that it understood it.
+- A model can claim that it read a file. The hash shows that it was given the file and could copy its hash, not that it understood it. For that, plant a mistake now and then: `templates/planted-mistake.md`.
 - A failed run costs a full rerun.
 
 ## Where it comes from
