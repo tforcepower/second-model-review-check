@@ -30,10 +30,22 @@ class Examples(unittest.TestCase):
 
     def test_the_bad_ones_are_not(self):
         for name, word in (("cut-off", "cut off"), ("two-answers", "more than once"), ("another-version", "hash"),
-                           ("one-file-of-three", "NOT USABLE AS A PASS")):
+                           ("one-file-of-three", "NOT USABLE AS A PASS"), ("text-before", "one JSON object"),
+                           ("server-message", "one JSON object"), ("pass-with-a-finding", "there are findings"),
+                           ("silent-about-a-file", "says nothing about REQUEST.txt")):
             code, text = run(name)
             self.assertEqual(code, 1, name)
             self.assertIn(word, text, name)
+
+
+class Planted(unittest.TestCase):
+    def test_one_line_differs_and_the_tests_cannot_see_it(self):
+        def lines(where):
+            with open(os.path.join(ROOT, "examples", where, "reports", "export.py"), encoding="utf-8") as f:
+                return f.read().splitlines()
+        a, b = lines("packet"), lines("planted")
+        self.assertEqual(len(a), len(b))
+        self.assertEqual(sum(x != y for x, y in zip(a, b)), 1)
 
 
 class Rules(unittest.TestCase):
