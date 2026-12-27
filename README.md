@@ -29,7 +29,7 @@ python3 tools/check_review.py examples/packet examples/answers/cut-off.txt
 python3 tools/check_review.py examples/packet examples/answers/one-file-of-three.txt
 ```
 
-Only the first one is usable. Exit code 0 means that the verdict may be used, 1 means that it may not. The tool never says that the code is good. It says that the answer is whole and what it covers.
+Only the first one is usable. Files that the computer makes by itself in the packet (`__pycache__/*.pyc`, `.pytest_cache`, `.DS_Store`) are not counted, and the tool names them. Exit code 0 means that the verdict may be used, 1 means that it may not. The tool never says that the code is good. It says that the answer is whole and what it covers.
 
 ## What is in this repository
 
@@ -59,6 +59,10 @@ Copy `skills/second-model-review-check` into the skills directory your assistant
 ## Where it comes from
 
 The method comes from the day-to-day work of building a high-reliability system with AI coding agents, where a second model reviews the first. The files here were written new for this repository, and the examples are made up.
+
+## Who wrote it
+
+Thomas Lee, United Kingdom, with the help of AI tools. The video about this project: [7 AI Code Reviews Failed. Every One Said "Success"](https://www.youtube.com/watch?v=kEOFxozIJPk). More videos on YouTube: [@tomforce](https://www.youtube.com/@tomforce). More small tools from the same work: [github.com/tforcepower](https://github.com/tforcepower?tab=repositories).
 
 ## Licence
 
