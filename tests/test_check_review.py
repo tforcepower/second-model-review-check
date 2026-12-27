@@ -2,7 +2,9 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -36,6 +38,45 @@ class Examples(unittest.TestCase):
             code, text = run(name)
             self.assertEqual(code, 1, name)
             self.assertIn(word, text, name)
+
+
+class Cache(unittest.TestCase):
+    """The tests of the packet were run once: the computer left its own files in it."""
+
+    def setUp(self):
+        self.place = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.place)
+        self.packet = os.path.join(self.place, "packet")
+        shutil.copytree(PACKET, self.packet, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", ".DS_Store"))
+
+    def put(self, name):
+        path = os.path.join(self.packet, *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("x")
+
+    def check(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = c.main([self.packet, os.path.join(ROOT, "examples", "answers", "complete.txt")])
+        return code, out.getvalue()
+
+    def test_files_of_the_computer_do_not_spoil_a_good_answer(self):
+        names = ("reports/__pycache__/export.cpython-314.pyc", ".pytest_cache/v/cache/nodeids", "tests/.DS_Store")
+        for name in names:
+            self.put(name)
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        for name in names:
+            self.assertIn(name, text.splitlines()[0])
+
+    def test_any_other_extra_file_does(self):
+        for name in ("reports/extra.py", "reports/__pycache__/extra.py", ".hidden", "reports/export.pyc"):
+            self.setUp()
+            self.put(name)
+            code, text = self.check()
+            self.assertEqual(code, 1, name)
+            self.assertIn("says nothing about " + name, text)
 
 
 class Planted(unittest.TestCase):
