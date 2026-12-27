@@ -15,13 +15,27 @@ VERDICTS = ("PASS", "PASS_WITH_NOTES", "BLOCKING")
 FIELDS = {"verdict": str, "findings": list, "files_read": dict, "files_not_read": list}
 
 
-def packet(folder):
+def made_by_the_computer(path):
+    """Files that nobody wrote: compiled Python, the cache of pytest, the folder notes of macOS. Everything else counts,
+    also a hidden file, and also a file that somebody put into __pycache__ by hand."""
+    parts = path.split("/")
+    return parts[-1] == ".DS_Store" or ".pytest_cache" in parts[:-1] \
+        or "__pycache__" in parts[:-1] and parts[-1].endswith((".pyc", ".pyo"))
+
+
+def packet(folder, left_out=None):
+    """The files of the packet with their SHA-256. left_out, a list, takes the names of the files that are not counted."""
     found = {}
     for base, _, names in os.walk(folder):
         for name in names:
             path = os.path.join(base, name)
+            short = os.path.relpath(path, folder).replace(os.sep, "/")
+            if made_by_the_computer(short):
+                if left_out is not None:
+                    left_out.append(short)
+                continue
             with open(path, "rb") as f:
-                found[os.path.relpath(path, folder).replace(os.sep, "/")] = hashlib.sha256(f.read()).hexdigest()
+                found[short] = hashlib.sha256(f.read()).hexdigest()
     return found
 
 
@@ -72,13 +86,16 @@ def main(argv):
     if len(argv) != 2:
         print(__doc__)
         return 2
+    left_out = []
     try:
-        files = packet(argv[0])
+        files = packet(argv[0], left_out)
         with open(argv[1], encoding="utf-8") as f:
             raw = f.read()
     except (OSError, UnicodeDecodeError) as e:
         print(f"NOT USABLE: {e}")
         return 1
+    if left_out:
+        print(f"Not counted, made by the computer: {', '.join(sorted(left_out))}")
     if not files:
         print("NOT USABLE: the packet is empty")
         return 1
